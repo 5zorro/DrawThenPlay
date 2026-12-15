@@ -63,6 +63,6 @@ export function buildSheetSvg() {
   }, 'Colour each legend box once with its marker. Sketch in pencil first: pencil is ignored. Photograph the whole page with all 4 corner squares in view.'));
   svg.appendChild(el('text', {
     x: PAGE.w / 2, y: PAGE.h - 30, 'text-anchor': 'middle', 'font-size': 2.6, 'font-family': 'sans-serif', fill: '#aaa',
-  }, 'Paper Arcade sheet (side scroller or top-down): print landscape, any scale. Green stays its drawn distance from the nearest blue pivot; with no blue it is a free block.'));
+  }, 'Draw Then Play sheet (side scroller or top-down): print landscape, any scale. Green stays its drawn distance from the nearest blue pivot; with no blue it is a free block.'));
   return svg;
 }

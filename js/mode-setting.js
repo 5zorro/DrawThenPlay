@@ -4,7 +4,7 @@
 // Storage can be blocked (private browsing, some in-app browsers): then it just isn't remembered.
 import { MODES } from './modes.js';
 
-const MODE_KEY = 'paperArcade.mode';
+const MODE_KEY = 'drawThenPlay.mode';
 let current = MODES.side.id;
 try { if (localStorage.getItem(MODE_KEY) === MODES.topdown.id) current = MODES.topdown.id; } catch { /* not remembered */ }
 const boxes = [];
