@@ -11,7 +11,9 @@ import { UNKNOWN } from './legend.js';
 //   a free block (it falls in a side scroller, slides top-down). A pivot within half a
 //   square of the piece's centre pins the piece in place (see game.js); an off-centre
 //   pivot inside the piece makes it orbit that point.
-// - Pink marks the player start (largest pink patch). Red is a hazard. Yellow is the goal.
+// - Each pink patch is a possible start. With more than one, the player picks which before
+//   playing (js/start-picker.js); a respawn returns to the picked start. Red is a hazard.
+//   Yellow is the goal: touching any yellow patch wins.
 // - Unknown colours are treated as blank paper.
 //
 // The player-facing copies of these rules (index.html, the printed sheet) are short
@@ -33,11 +35,13 @@ export function buildLevel(grid) {
     return { rects: mergeRects(cells, cols, rows), center, pivot };
   });
 
-  const pinks = components(grid, 'player').sort((a, b) => b.length - a.length);
+  // Starts numbered left to right (top to bottom where two share a column), the order the
+  // start picker shows them in. player is the first; the game uses the picked one instead.
+  const starts = components(grid, 'player').map(centroid).sort((a, b) => a.x - b.x || a.y - b.y);
   let player;
-  if (pinks.length) {
-    player = centroid(pinks[0]);
-    if (pinks.length > 1) warnings.push(`Found ${pinks.length} pink patches; the player starts at the biggest.`);
+  if (starts.length) {
+    player = starts[0];
+    if (starts.length > 1) warnings.push(`Found ${starts.length} pink starts: you'll pick one when you press Play.`);
   } else {
     player = firstOpenSpot(grid);
     warnings.push('No pink found: the player starts at the first open square near the top left.');
@@ -57,6 +61,7 @@ export function buildLevel(grid) {
     swings,
     pivots,
     player,
+    starts,
     warnings,
   };
 }

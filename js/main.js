@@ -11,6 +11,8 @@ import { MODES } from './modes.js';
 import { currentMode, bindModeCheckbox } from './mode-setting.js';
 import { saveSheet, listSheets } from './sheet-store.js';
 import { createNav } from './nav.js';
+import { createStartPicker } from './start-picker.js';
+import { sheetAt } from './map.js';
 import { createMapView } from './map-view.js';
 import { renderSheet, photograph } from './synthetic.js';
 
@@ -21,7 +23,7 @@ function show(id) {
 }
 
 // playFrom: the screen Back returns to from play ('scr-check' or 'scr-map').
-const state = { playGrid: null, photo: null, img: null, corners: null, scan: null, game: null, input: null, playFrom: 'scr-check' };
+const state = { playStart: 0, playGrid: null, photo: null, img: null, corners: null, scan: null, game: null, input: null, playFrom: 'scr-check' };
 
 $('legend-list').innerHTML = LEGEND.map(
   (e) => `<li><span class="sw" style="background:${e.display}"></span><b>${e.marker}</b> = ${e.label}</li>`,
@@ -144,7 +146,7 @@ $('btn-map-clear').addEventListener('click', () => mapView.clear());
 $('btn-map-back').addEventListener('click', () => nav.back('scr-start'));
 $('btn-map-play').addEventListener('click', () => {
   const joined = mapView.joined();
-  if (joined) startPlay(joined.grid, 'scr-map');
+  if (joined) startPlay(joined.grid, 'scr-map', (s) => sheetAt(joined, s.x, s.y)?.sheet.name);
 });
 
 function stopGame() {
@@ -153,10 +155,23 @@ function stopGame() {
   state.game = state.input = null;
 }
 
+const startPicker = createStartPicker({
+  root: $('start-pick'), canvas: $('start-pick-map'), buttons: $('start-pick-buttons'), cancel: $('start-pick-cancel'),
+});
+
 // grid: legend ids for one sheet or a joined map. from: the screen Back returns to.
-function startPlay(grid, from) {
+// labelOf(start): optional text for a start in the picker (the map uses sheet names).
+// With several pink starts the player picks one first; "Play again" keeps that pick.
+async function startPlay(grid, from, labelOf) {
+  const { starts } = buildLevel(grid);
+  let start = 0;
+  if (starts.length > 1) {
+    start = await startPicker.pick(grid, starts, labelOf);
+    if (start === null) return;
+  }
   state.playGrid = grid;
   state.playFrom = from;
+  state.playStart = start;
   nav.go('scr-play');
 }
 
@@ -169,7 +184,9 @@ function runGame() {
   $('b-down').hidden = mode !== MODES.topdown.id;
   state.input = attachInput({ left: $('b-left'), right: $('b-right'), jump: $('b-jump'), down: $('b-down') });
   try {
-    state.game = startGame($('game'), buildLevel(state.playGrid), state.input, {
+    const level = buildLevel(state.playGrid);
+    level.player = level.starts[state.playStart] ?? level.player;
+    state.game = startGame($('game'), level, state.input, {
       mode,
       onWin: () => { $('win').hidden = false; },
     });
@@ -186,6 +203,7 @@ function runGame() {
 function enter(id) {
   if (id === 'scr-check' && !state.photo) id = 'scr-start';
   if (id === 'scr-play' && !state.playGrid) id = 'scr-start';
+  startPicker.close(); // Back while the picker is open: drop it
   stopGame(); // a game runs only while its screen shows
   let error = null;
   if (id === 'scr-play') {

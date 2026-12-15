@@ -37,6 +37,12 @@ export function joinSheets(layout, sheets) {
   return { grid, placed, seams: seamsOf(placed) };
 }
 
+// The placed sheet a point (in squares) falls on, or null for an empty spot.
+export function sheetAt(joined, x, y) {
+  const sh = joined.placed[0].sheet.grid.length, sw = joined.placed[0].sheet.grid[0].length;
+  return joined.placed.find((p) => p.col === Math.floor(x / sw) && p.row === Math.floor(y / sh)) ?? null;
+}
+
 // Squares a player or car can't pass at a sheet edge. Green pieces count as open because
 // they move; red counts as closed because touching it sends you back to the start.
 const BLOCKS = new Set(['wall', 'hazard']);

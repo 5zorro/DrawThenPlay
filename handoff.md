@@ -41,6 +41,7 @@ python -m http.server 8767
 | Controls | `js/input.js` | Keys + touch buttons; ▲ = jump or gas, ▼ = brake/reverse (top-down only) |
 | Screens | `js/main.js`, `js/check-view.js` | Start → check (draggable corners, read-back preview, colour sources) → play |
 | Screen history | `js/nav.js` | Each screen is a browser history entry (#check, #map, #play), so the phone's Back steps through screens; a reload restores only the map screen |
+| Start picker | `js/start-picker.js` | With several pink starts, Play asks which (numbered on a picture, sheet names on a map); respawn and Play again keep the pick |
 | Game-type setting | `js/mode-setting.js` | One stored setting shared by the check and map screens' checkboxes |
 | Saved sheets, map layout | `js/sheet-store.js` | localStorage, this browser only; grids stored as text rows (`gridToRows` in js/legend.js) |
 | Join sheets | `js/map.js` | Pure data: joined grid, placement, seam check |
@@ -77,8 +78,8 @@ ledge makes the player bump their head on the jump up: leave a free column betwe
 
 - Each sheet is saved from the check screen ("Save for a map", optional name). The map screen places saved sheets
   on a board up to 5 x 5 (`MAP_MAX`); a sheet can be used more than once.
-- The joined grid goes through `buildLevel()` like a single sheet: one pink start and one yellow goal for the
-  whole map, on any sheet. Empty spots inside the map are blank paper; empty outer rows/columns are trimmed.
+- The joined grid goes through `buildLevel()` like a single sheet: it needs a pink start and a yellow goal somewhere.
+  Several pink starts: the player picks one before playing (asked for by 5zorro, 2026-12-15); any yellow wins. Empty spots inside the map are blank paper; empty outer rows/columns are trimmed.
 - Seam check (js/map.js): for each pair of touching sheets, count the squares along the shared edge that are open on
   both sides (wall and red block; green counts as open). Zero = red line and a warning. It doesn't know whether a jump
   can reach the gap.
@@ -94,6 +95,11 @@ ledge makes the player bump their head on the jump up: leave a free column betwe
   5 x 5 copies of the demo: 16.6 ms mean frame, 60 physics steps/s, on this PC (not a phone).
 - Screen history (2026-12-15, after 5zorro's phone Back button left the page): Back stepped play → map → check → start
   with the game stopped; Forward, the in-app Back button and a reload on #map also checked, in the browser pane only.
+- Start picker (2026-12-15): two-start map showed "1 · West" / "2 · East"; picking 2 put the player at x 1136, and a fall
+  and Play again both returned there; one start skips the picker; Back closes it. Tapping a number on the picture is untested.
+- **Stale files after an update**: the browser pane once ran an old cached `map.js` next to a new `main.js` ("does not
+  provide an export"). GitHub Pages also caches files ~10 minutes, so a phone can mix old and new files right after a push:
+  reload again, or wait. See openitems.md.
 - Test sheets saved in the browser pane are deleted after testing; don't leave fake sheets in a player's storage.
 - The Claude browser pane must be visible: a hidden pane pauses animation frames, so physics stops and
   timed tests give nonsense.

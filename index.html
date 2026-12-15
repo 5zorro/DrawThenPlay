@@ -56,7 +56,8 @@
   <h1>Map</h1>
   <p id="map-msg" class="msg"></p>
   <p class="small">Sheets join edge to edge, so a gap at the right edge of one sheet leads into the left edge of
-    the sheet beside it. The whole map needs one pink start and one yellow goal, on any sheet.</p>
+    the sheet beside it. The whole map needs a pink start and a yellow goal, on any sheet. With several pink starts
+    you pick one when you press Play; any yellow goal wins.</p>
   <div class="buttons">
     <label>Map size: <select id="map-cols"></select> wide</label>
     <label><select id="map-rows"></select> tall</label>
@@ -84,6 +85,17 @@
   <div class="pad left"><button id="b-left">◀</button><button id="b-right">▶</button></div>
   <div class="pad right"><button id="b-down" hidden>▼</button><button id="b-jump">▲</button></div>
 </section>
+
+<div id="start-pick" class="overlay" hidden>
+  <div class="panel">
+    <h2>Where do you want to start?</h2>
+    <p class="small">There is more than one pink start. Pick one: falling or touching red brings you back to it.
+      Any yellow goal wins.</p>
+    <canvas id="start-pick-map"></canvas>
+    <div id="start-pick-buttons" class="buttons"></div>
+    <button id="start-pick-cancel" class="btn">Cancel</button>
+  </div>
+</div>
 
 <div id="busy" class="busy" hidden>Reading the sheet…</div>
 

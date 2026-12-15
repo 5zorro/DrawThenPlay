@@ -5,7 +5,7 @@
    note which squares the check screen gets wrong, then tune.
 2. **Colour rules**: 5zorro said they're fine for the demo (2026-12-14). Revisit as levels get designed: green with no blue
    = free block; each green is held by the *nearest* blue; a blue within half a square of a green piece's centre pins it
-   (off-centre blue inside a piece makes it orbit that point); largest pink = player.
+   (off-centre blue inside a piece makes it orbit that point); several pink patches = the player picks a start before playing.
 3. **Phone held upright.** The game letterboxes on a portrait screen. Consider a "turn your phone sideways" hint.
 4. **Hosting for phones.** Now a LAN python server. Options: GitHub Pages, or a PWA like ReflexCheck.
 5. **Freehand mode** (draw shapes freely instead of filling squares): not started; would reuse sheet markers,
@@ -40,5 +40,8 @@
     squares on screen (js/game.js draws the whole map every frame).
 17. **Saved sheets live in one browser** (localStorage): no export, backup or sharing between devices yet, and clearing
     site data deletes them. A save/load file would fix both.
+19. **Old and new files can mix after an update** (browser cache; GitHub Pages caches ~10 minutes): a module error like
+    "does not provide an export" right after a push. Fix if it bites on the phone: a version number in the script and
+    import URLs, or a service worker that updates all files together.
 18. **`drawGridPreview` lives in js/check-view.js** but the map screen uses it too (separation of concerns): move it to
     its own file if a third screen needs it.

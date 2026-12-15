@@ -55,6 +55,13 @@ h2 { font-size: 1.05em; margin: 1.2em 0 0.4em; }
   position: absolute; top: 30%; left: 50%; transform: translateX(-50%); background: #fff;
   padding: 16px 28px; border-radius: 12px; text-align: center; box-shadow: 0 4px 20px #0004; font-size: 1.3em;
 }
+.overlay {
+  position: fixed; inset: 0; background: #0006; display: flex; align-items: center; justify-content: center;
+  padding: 12px; z-index: 10;
+}
+.overlay .panel { background: #fff; border-radius: 12px; padding: 16px; max-width: 620px; width: 100%; max-height: 100%; overflow: auto; }
+.overlay h2 { margin-top: 0; }
+#start-pick-map { width: 100%; image-rendering: pixelated; border: 1px solid #ccc; cursor: pointer; }
 .busy {
   position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
   background: #0006; color: #fff; font-size: 1.3em;
