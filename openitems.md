@@ -29,4 +29,16 @@
 12. **Demo level size is hard-coded** (30 x 20 in js/demo-level.js) and not checked against `GRID`. (Review F19.)
 13. **Colour rules are written in several places**: js/level.js header (the full statement), index.html start screen,
     the printed sheet footer (js/sheet.js), openitems item 2. Keep them in step; mode names are also hard-coded in
-    index.html while `MODES` has `label`. (Review F5, F18.)
+    index.html while `MODES` has `label`. (Review F5, F18.) The game-type checkbox label is now written twice in
+    index.html (check screen and map screen).
+14. **Map ideas not built** (see handoff "Decisions"): printed row/column bubbles so the scanner places sheets on the
+    map by itself; doors linking rooms in any order. Build only if arranging by hand gets tedious or the kids want rooms.
+15. **Seam check is per edge only**: it says whether any square along a shared edge is open on both sides, not
+    whether the player can reach that gap (jump height, hazards). A full reachability check would need the jump numbers
+    in handoff.md.
+16. **Big maps on a phone**: 5 x 5 sheets measured smooth on the PC only. Check on a phone; if slow, draw only the
+    squares on screen (js/game.js draws the whole map every frame).
+17. **Saved sheets live in one browser** (localStorage): no export, backup or sharing between devices yet, and clearing
+    site data deletes them. A save/load file would fix both.
+18. **`drawGridPreview` lives in js/check-view.js** but the map screen uses it too (separation of concerns): move it to
+    its own file if a third screen needs it.

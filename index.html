@@ -16,6 +16,7 @@
     <label class="btn">Choose photo<input id="file-pick" type="file" accept="image/*" hidden></label>
     <a class="btn" href="sheet.html">Print a blank sheet</a>
     <button id="btn-demo" class="btn">Try the demo (fake photo)</button>
+    <button id="btn-map" class="btn">Join sheets into a map</button>
   </div>
   <h2>Colours</h2>
   <ul id="legend-list" class="legend"></ul>
@@ -36,11 +37,40 @@
     <button id="btn-rotate" class="btn">Rotate 90°</button>
     <button id="btn-new" class="btn">New photo</button>
   </div>
+  <div class="buttons">
+    <input id="sheet-name" class="name" type="text" maxlength="30" placeholder="Name this sheet">
+    <button id="btn-save" class="btn">Save for a map</button>
+  </div>
   <h2>What I read</h2>
   <canvas id="preview"></canvas>
   <ul id="warnings" class="warnings"></ul>
   <h2>Reference colours</h2>
   <ul id="swatch-report" class="legend"></ul>
+</section>
+
+<section id="scr-map" class="page" hidden>
+  <h1>Map</h1>
+  <p id="map-msg" class="msg"></p>
+  <p class="small">Sheets join edge to edge, so a gap at the right edge of one sheet leads into the left edge of
+    the sheet beside it. The whole map needs one pink start and one yellow goal, on any sheet.</p>
+  <div class="buttons">
+    <label>Map size: <select id="map-cols"></select> wide</label>
+    <label><select id="map-rows"></select> tall</label>
+    <button id="btn-map-clear" class="btn">Empty the map</button>
+  </div>
+  <div id="map-board" class="board"></div>
+  <label class="mode"><input id="map-mode-topdown" type="checkbox"> Top-down driving game
+    <span class="small">(unticked: side scroller)</span></label>
+  <div class="buttons">
+    <button id="btn-map-play" class="btn primary">Play map</button>
+    <button id="btn-map-back" class="btn">Back</button>
+  </div>
+  <h2>Saved sheets</h2>
+  <div id="map-tray" class="tray"></div>
+  <h2>Joined map</h2>
+  <p class="small">Green lines: sheet edges you can get through. Red: every square along that edge is blocked.</p>
+  <canvas id="map-preview"></canvas>
+  <ul id="map-warnings" class="warnings"></ul>
 </section>
 
 <section id="scr-play" hidden>

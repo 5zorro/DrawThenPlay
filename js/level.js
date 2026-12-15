@@ -44,7 +44,7 @@ export function buildLevel(grid) {
   }
 
   const goals = rectsOf(grid, is('goal'));
-  if (!goals.length) warnings.push('No yellow goal found: there is no way to win this level.');
+  if (!goals.length) warnings.push('No yellow goal found: there is no way to win, unless this sheet joins a map with a goal on another sheet.');
   const unknown = grid.flat().filter((id) => id === UNKNOWN.id).length;
   if (unknown) warnings.push(`${unknown} square(s) had a colour that matched nothing in the legend and were ignored.`);
 

@@ -21,3 +21,13 @@ export const UNKNOWN = { id: 'unknown', label: 'Unknown colour', display: '#ff00
 
 export const BY_ID = Object.fromEntries(LEGEND.map((e) => [e.id, e]));
 export const BY_CHAR = Object.fromEntries(LEGEND.map((e) => [e.char, e]));
+
+// Grids as text rows, one letter per square: legend chars, '.' for blank paper and '?' for an
+// unknown colour. Used for hand-written levels (demo-level.js) and for sheets saved on the device.
+const UNKNOWN_CHAR = '?';
+export function gridToRows(grid) {
+  return grid.map((row) => row.map((id) => (id === null ? '.' : id === UNKNOWN.id ? UNKNOWN_CHAR : BY_ID[id].char)).join(''));
+}
+export function rowsToGrid(rows) {
+  return rows.map((line) => [...line].map((ch) => (ch === UNKNOWN_CHAR ? UNKNOWN.id : BY_CHAR[ch]?.id ?? null)));
+}

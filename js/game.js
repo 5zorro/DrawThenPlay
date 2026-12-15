@@ -4,8 +4,13 @@
 // Matter.js 0.20.0 is loaded as a global by index.html (vendor/matter.min.js, MIT).
 import { BY_ID } from './legend.js';
 import { MODES } from './modes.js';
+import { GRID } from './sheet-spec.js';
 
 const CELL = 32; // world pixels per grid square
+// The screen shows at most one sheet's worth of squares each way, so a joined map
+// scrolls with the player instead of shrinking to fit. A single sheet fits whole, as before.
+const VIEW = { w: GRID.cols * CELL, h: GRID.rows * CELL };
+const CAM_EASE = 0.2; // share of the gap to the player the camera closes each frame
 
 export function startGame(canvas, level, input, { onWin, mode: modeId = 'side' } = {}) {
   const { Engine, Bodies, Body, Composite, Constraint } = window.Matter;
@@ -63,7 +68,7 @@ export function startGame(canvas, level, input, { onWin, mode: modeId = 'side' }
 
   const state = { won: false, ground: null, coyote: 0, facing: 1, heading: 0, deaths: 0, steps: 0, color: BY_ID.player.display };
   // Open index.html?debug to inspect the running game from the console (used for playtests).
-  if (new URLSearchParams(location.search).has('debug')) window.ppDebug = { player, engine, state, CELL };
+  if (new URLSearchParams(location.search).has('debug')) window.ppDebug = { player, engine, state, CELL, camera: () => cam };
 
   function respawn() {
     Body.setPosition(player, start);
@@ -129,16 +134,25 @@ export function startGame(canvas, level, input, { onWin, mode: modeId = 'side' }
   }
   raf = requestAnimationFrame(frame);
 
+  // Camera: the world point at the centre of the screen. Along each axis it follows the
+  // player but stops at the map's edges; where the whole map fits, it stays centred.
+  let cam = null;
+  const follow = (p, visible, size) => (visible >= size ? size / 2 : Math.max(visible / 2, Math.min(size - visible / 2, p)));
+
   function draw() {
     const dpr = window.devicePixelRatio || 1;
     const cw = Math.round(canvas.clientWidth * dpr), ch = Math.round(canvas.clientHeight * dpr);
     if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
     const ctx = canvas.getContext('2d');
-    const s = Math.min(cw / W, ch / H);
+    const s = Math.min(cw / Math.min(W, VIEW.w), ch / Math.min(H, VIEW.h));
+    const target = { x: follow(player.position.x, cw / s, W), y: follow(player.position.y, ch / s, H) };
+    // Jump straight there at the start and after a respawn far away; glide otherwise.
+    if (!cam || Math.hypot(target.x - cam.x, target.y - cam.y) > VIEW.w / 2) cam = target;
+    else { cam.x += (target.x - cam.x) * CAM_EASE; cam.y += (target.y - cam.y) * CAM_EASE; }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#d9d4c7';
     ctx.fillRect(0, 0, cw, ch);
-    ctx.setTransform(s, 0, 0, s, (cw - W * s) / 2, (ch - H * s) / 2);
+    ctx.setTransform(s, 0, 0, s, cw / 2 - cam.x * s, ch / 2 - cam.y * s);
 
     ctx.fillStyle = '#fbf8ef';
     ctx.fillRect(0, 0, W, H);

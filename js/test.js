@@ -1,7 +1,7 @@
 // Runs the scanner on fake photos of the demo level and reports how many squares it
 // reads correctly. Results are also left on window.testResults for automated checks.
 import { DEMO_LEVEL } from './demo-level.js';
-import { BY_CHAR } from './legend.js';
+import { rowsToGrid } from './legend.js';
 import { renderSheet, photograph } from './synthetic.js';
 import { locateSheet, ORIENT_MIN_CONTRAST } from './pipeline.js';
 import { scanSheet } from './scan.js';
@@ -22,7 +22,7 @@ const CASES = [
   { name: 'random', seed: 12, rotation: 0, tilt: 0.1 },
 ];
 
-const truth = DEMO_LEVEL.map((line) => [...line].map((ch) => BY_CHAR[ch]?.id ?? null));
+const truth = rowsToGrid(DEMO_LEVEL);
 const results = [];
 const table = document.getElementById('results');
 

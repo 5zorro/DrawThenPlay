@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Paper Platformer – scanner test</title>
+<title>Paper Platformer – tests</title>
 <style>
   body { font: 14px system-ui, sans-serif; margin: 16px; }
   table { border-collapse: collapse; }
@@ -13,6 +13,9 @@
 </style>
 </head>
 <body>
+<h1>Map joining checks</h1>
+<p id="map-summary">Running…</p>
+<ul id="map-results"></ul>
 <h1>Scanner test on fake photos</h1>
 <p>Each row renders the demo level onto a fake photo (perspective, shadow, warm colour cast, noise, pencil lines),
   runs the real scanner on it, and compares the result with the known level. Fake photos test the geometry and
@@ -20,6 +23,7 @@
 <p id="summary">Running…</p>
 <table id="results"><tr><th>Case</th><th>Corners found</th><th>Orientation contrast</th><th>Squares right</th><th>Wrong squares</th><th>Legend colours</th><th>ms</th></tr></table>
 <div id="thumbs"></div>
+<script type="module" src="js/map-test.js"></script>
 <script type="module" src="js/test.js"></script>
 </body>
 </html>

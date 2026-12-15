@@ -1,4 +1,4 @@
-// Screen flow: start -> check what was read -> play.
+// Screen flow: start -> check what was read -> play, or start -> map (join saved sheets) -> play.
 import { LEGEND, BY_ID } from './legend.js';
 import { photoFromFile, locateSheet, ORIENT_MIN_CONTRAST } from './pipeline.js';
 import { scanSheet } from './scan.js';
@@ -8,15 +8,19 @@ import { startGame } from './game.js';
 import { attachInput } from './input.js';
 import { DEMO_LEVEL } from './demo-level.js';
 import { MODES } from './modes.js';
+import { currentMode, bindModeCheckbox } from './mode-setting.js';
+import { saveSheet } from './sheet-store.js';
+import { createMapView } from './map-view.js';
 import { renderSheet, photograph } from './synthetic.js';
 
 const $ = (id) => document.getElementById(id);
-const screens = ['scr-start', 'scr-check', 'scr-play'];
+const screens = ['scr-start', 'scr-check', 'scr-map', 'scr-play'];
 function show(id) {
   for (const s of screens) $(s).hidden = s !== id;
 }
 
-const state = { photo: null, img: null, corners: null, scan: null, game: null, input: null };
+// playFrom: the screen Back returns to from play ('scr-check' or 'scr-map').
+const state = { playGrid: null, photo: null, img: null, corners: null, scan: null, game: null, input: null, playFrom: 'scr-check' };
 
 $('legend-list').innerHTML = LEGEND.map(
   (e) => `<li><span class="sw" style="background:${e.display}"></span><b>${e.marker}</b> = ${e.label}</li>`,
@@ -73,7 +77,7 @@ const SWATCH_SOURCE = {
 function rescan() {
   state.scan = scanSheet(state.img, state.corners);
   photoView.set({ corners: state.corners, scan: state.scan });
-  $('btn-play').disabled = !state.scan;
+  $('btn-play').disabled = $('btn-save').disabled = !state.scan;
   if (!state.scan) {
     // Corners in a line or crossed: no sheet shape. Clear the old results so they can't mislead.
     drawGridPreview($('preview'), null);
@@ -115,13 +119,31 @@ $('btn-rotate').addEventListener('click', () => {
 });
 $('btn-new').addEventListener('click', () => show('scr-start'));
 
-// Game type: remembered on this device between visits (the sheet itself doesn't say).
-// Storage can be blocked (private browsing, some in-app browsers): then it just isn't remembered.
-const MODE_KEY = 'paperPlatformer.mode';
-const checkedMode = () => ($('mode-topdown').checked ? MODES.topdown.id : MODES.side.id);
-try { $('mode-topdown').checked = localStorage.getItem(MODE_KEY) === MODES.topdown.id; } catch { /* not remembered */ }
-$('mode-topdown').addEventListener('change', () => {
-  try { localStorage.setItem(MODE_KEY, checkedMode()); } catch { /* not remembered */ }
+bindModeCheckbox($('mode-topdown'));
+bindModeCheckbox($('map-mode-topdown'));
+
+$('btn-save').addEventListener('click', () => {
+  if (!state.scan) return;
+  const { sheet, kept } = saveSheet($('sheet-name').value, state.scan.grid);
+  $('sheet-name').value = '';
+  $('check-msg').textContent = kept
+    ? `Saved as "${sheet.name}". Use "Join sheets into a map" on the start screen to put sheets together.`
+    : `Saved as "${sheet.name}" for this visit only: this browser won't keep it after the page closes.`;
+});
+
+const mapView = createMapView({
+  msg: $('map-msg'), board: $('map-board'), tray: $('map-tray'), preview: $('map-preview'),
+  warnings: $('map-warnings'), cols: $('map-cols'), rows: $('map-rows'), play: $('btn-map-play'),
+});
+$('btn-map').addEventListener('click', () => {
+  mapView.refresh();
+  show('scr-map');
+});
+$('btn-map-clear').addEventListener('click', () => mapView.clear());
+$('btn-map-back').addEventListener('click', () => show('scr-start'));
+$('btn-map-play').addEventListener('click', () => {
+  const joined = mapView.joined();
+  if (joined) startPlay(joined.grid, 'scr-map');
 });
 
 function stopGame() {
@@ -131,30 +153,33 @@ function stopGame() {
 }
 
 // Builds a fresh world every time, so "Play again" also puts moved pieces back.
-function startPlay() {
+// grid: legend ids for one sheet or a joined map. from: the screen Back returns to.
+function startPlay(grid = state.playGrid, from = state.playFrom) {
   stopGame();
-  const mode = checkedMode();
+  state.playGrid = grid;
+  state.playFrom = from;
+  const mode = currentMode();
   show('scr-play');
   $('win').hidden = true;
   $('b-down').hidden = mode !== MODES.topdown.id;
   state.input = attachInput({ left: $('b-left'), right: $('b-right'), jump: $('b-jump'), down: $('b-down') });
   try {
-    state.game = startGame($('game'), buildLevel(state.scan.grid), state.input, {
+    state.game = startGame($('game'), buildLevel(grid), state.input, {
       mode,
       onWin: () => { $('win').hidden = false; },
     });
   } catch (err) {
     console.error(err);
     stopGame();
-    show('scr-check');
-    $('check-msg').textContent = `The game couldn't start (${err?.message || err}). Try reloading the page.`;
+    show(from);
+    $(from === 'scr-map' ? 'map-msg' : 'check-msg').textContent = `The game couldn't start (${err?.message || err}). Try reloading the page.`;
   }
 }
 
-$('btn-play').addEventListener('click', () => { if (state.scan) startPlay(); });
-$('btn-again').addEventListener('click', startPlay);
+$('btn-play').addEventListener('click', () => { if (state.scan) startPlay(state.scan.grid, 'scr-check'); });
+$('btn-again').addEventListener('click', () => startPlay());
 $('btn-back').addEventListener('click', () => {
   stopGame();
-  show('scr-check');
-  photoView.set({});
+  show(state.playFrom);
+  if (state.playFrom === 'scr-check') photoView.set({});
 });

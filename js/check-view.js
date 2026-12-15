@@ -113,26 +113,28 @@ export function createPhotoView(canvas, { onCornersMoved }) {
   };
 }
 
-export function drawGridPreview(canvas, grid) {
-  const px = 12;
-  canvas.width = GRID.cols * px;
-  canvas.height = GRID.rows * px;
+// Draws a grid of legend ids as coloured squares. grid null = an empty sheet-sized grid.
+// px: canvas pixels per square (the page scales the canvas with CSS).
+export function drawGridPreview(canvas, grid, px = 12) {
+  const rows = grid ? grid.length : GRID.rows, cols = grid ? grid[0].length : GRID.cols;
+  canvas.width = cols * px;
+  canvas.height = rows * px;
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fbf8ef';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.strokeStyle = '#e3ddcc';
-  for (let r = 0; r < GRID.rows; r++)
-    for (let c = 0; c < GRID.cols; c++) {
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
       const id = grid ? grid[r][c] : null;
       if (id) {
         ctx.fillStyle = (BY_ID[id] ?? UNKNOWN).display;
         ctx.fillRect(c * px, r * px, px, px);
-        if (id === UNKNOWN.id) {
+        if (id === UNKNOWN.id && px >= 8) {
           ctx.fillStyle = '#fff';
           ctx.font = `bold ${px - 2}px sans-serif`;
           ctx.fillText('?', c * px + 3, r * px + px - 2);
         }
-      } else {
+      } else if (px >= 6) {
         ctx.strokeRect(c * px + 0.5, r * px + 0.5, px - 1, px - 1);
       }
     }

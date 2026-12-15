@@ -3,7 +3,8 @@
 Draw a level on a printed grid sheet with markers, photograph it with a phone, and play
 it in the browser, as a side scroller or a top-down driving game (checkbox on the check
 screen, remembered per device in localStorage).
-The top-down mode is for hand-drawn driving games.
+The top-down mode is for hand-drawn driving games. Several sheets can be saved and joined edge to edge
+into one scrolling map (see "Maps" below).
 
 Plain HTML + ES modules, no build step. Physics: Matter.js
 0.20.0 (MIT), vendored in `vendor/`.
@@ -20,7 +21,7 @@ python -m http.server 8767
 - Phone on the same Wi-Fi: http://<PC's IPv4 from `ipconfig`>:8767. Windows Firewall may ask to allow Python.
   The photo button uses a file input, which works over plain http (a live camera feed would need https).
 - `sheet.html`: printable sheet (US Letter landscape; any print scale works).
-- `test.html`: scanner test on 12 fake photos; must say 12/12.
+- `test.html`: map-joining checks (must say 10/10) and the scanner test on 12 fake photos (must say 12/12).
 - `index.html?debug`: exposes `window.ppDebug` (player, engine, state) for scripted playtests.
 
 ## How a photo becomes a level (one file per job)
@@ -39,6 +40,10 @@ python -m http.server 8767
 | Game types | `js/modes.js` | Gravity, player shape, movement and look per type; feel constants `SIDE` and `CAR` |
 | Controls | `js/input.js` | Keys + touch buttons; ▲ = jump or gas, ▼ = brake/reverse (top-down only) |
 | Screens | `js/main.js`, `js/check-view.js` | Start → check (draggable corners, read-back preview, colour sources) → play |
+| Game-type setting | `js/mode-setting.js` | One stored setting shared by the check and map screens' checkboxes |
+| Saved sheets, map layout | `js/sheet-store.js` | localStorage, this browser only; grids stored as text rows (`gridToRows` in js/legend.js) |
+| Join sheets | `js/map.js` | Pure data: joined grid, placement, seam check |
+| Map screen | `js/map-view.js` | Tray of saved sheets, board of spots (tap to place), joined preview with seams |
 | Fake photos | `js/synthetic.js`, `js/demo-level.js` | Demo button and test.html |
 
 ## Decisions and why
@@ -49,6 +54,11 @@ python -m http.server 8767
 - **Legend boxes on the sheet calibrate colours per sheet**, so marker brand and lighting stop mattering;
   blank boxes fall back to guessed colours, and the check screen says which.
 - **Colour rules** were fine for the demo per 5zorro (2026-12-14); see `js/level.js` header.
+- **Maps: arranged in the app, joined edge to edge** (5zorro chose this, 2026-12-15). Asked about linking 9 sheets,
+  possibly by writing a page number in the goal box. Chosen instead: scan each sheet, save it, place it on a board.
+  Why: existing sheets work with no new marks; the scanner can't read handwritten numbers; yellow keeps one meaning.
+  Not built, kept as ideas: printed "row/column" bubbles so the scanner places sheets itself; doors that link
+  rooms in any order (where a page number would matter). See openitems.md.
 
 ## Level design numbers (side scroller, measured)
 
@@ -57,10 +67,26 @@ jump reaches about 7 squares across on the flat. A block right next to the colum
 ledge makes the player bump their head on the jump up: leave a free column between them
 (the demo level was changed for this).
 
+## Maps
+
+- Each sheet is saved from the check screen ("Save for a map", optional name). The map screen places saved sheets
+  on a board up to 5 x 5 (`MAP_MAX`); a sheet can be used more than once.
+- The joined grid goes through `buildLevel()` like a single sheet: one pink start and one yellow goal for the
+  whole map, on any sheet. Empty spots inside the map are blank paper; empty outer rows/columns are trimmed.
+- Seam check (js/map.js): for each pair of touching sheets, count the squares along the shared edge that are open on
+  both sides (wall and red block; green counts as open). Zero = red line and a warning. It doesn't know whether a jump
+  can reach the gap.
+- The game screen shows at most one sheet's worth of squares (30 x 20) and the camera follows the player, stopping at
+  the map's edges. A single sheet fits whole and looks as before.
+
 ## Testing notes
 
 - Scripted playtests: open `index.html?debug`, then drive with synthetic key events and wait on
   `ppDebug.state.steps`, not on wall-clock time.
+- Cross-sheet playtests (2026-12-15): a 2-wide map of flat sheets was won in 380 steps (side) and 323 steps (top-down),
+  0 deaths; the camera went from x 480 to 1440. A 1-wide, 2-tall map: camera y moved from the top limit to the bottom one.
+  5 x 5 copies of the demo: 16.6 ms mean frame, 60 physics steps/s, on this PC (not a phone).
+- Test sheets saved in the browser pane are deleted after testing; don't leave fake sheets in a player's storage.
 - The Claude browser pane must be visible: a hidden pane pauses animation frames, so physics stops and
   timed tests give nonsense.
 
@@ -71,7 +97,7 @@ blocks AI attribution is per repo (copied from `mece-alien-brainstorm/.git/hooks
 copied again. Intended host: Codeberg. `predictions.md` is gitignored on purpose.
 Matter.js came from `npm pack matter-js@0.20.0` (build/matter.min.js + LICENSE).
 
-## Status (2026-12-14)
+## Status (2026-12-15)
 
 First version works end to end on fake photos (measured): 12/12 test cases read all 600
 squares (tilt, shadow, colour cast, pencil lines, 90/180/270° rotation, blank legend
@@ -80,3 +106,6 @@ of the demo level reached the goal with no deaths. Top-down (added the same day)
 the car stops flush at walls, and a scripted waypoint drive reached the goal with no deaths;
 "Play again" rebuilds the whole level (moved pieces go back) in both modes. **Not yet tried on a real photo of real
 markers**; see openitems.md. Prediction history: predictions.md.
+
+Maps (2026-12-15): save sheets, join them on the map screen, play with a following camera; checked as listed
+under Testing notes. Not tried on a phone or with real scanned sheets.
