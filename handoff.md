@@ -97,9 +97,11 @@ ledge makes the player bump their head on the jump up: leave a free column betwe
 
 ## Git
 
-Local repo, branch `master`, no remote yet; 5zorro pushes, Claude only commits. The commit-msg hook that
+Remote: https://github.com/5zorro/DrawThenPlay (branch `master`, first pushed 2026-12-15), licence
+AGPL-3.0-or-later (LICENSE, notice in README.md). 5zorro pushes, Claude only commits. The commit-msg hook that
 blocks AI attribution is per repo (copied from `mece-alien-brainstorm/.git/hooks/`); a fresh clone needs it
-copied again. Intended host: Codeberg. `predictions.md` is gitignored on purpose.
+copied again. Long-term host may be Codeberg, but its terms bar projects mostly written by generative AI
+(see `../codeberg-migration-plan.md`). `predictions.md` is gitignored on purpose.
 Matter.js came from `npm pack matter-js@0.20.0` (build/matter.min.js + LICENSE).
 
 ## Status (2026-12-15)
