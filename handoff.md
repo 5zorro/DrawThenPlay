@@ -57,6 +57,8 @@ python -m http.server 8767
 - **Name: Paper Arcade** (renamed from Paper Platformer by 5zorro, 2026-12-15), because the sheets now make more
   than platformers (top-down driving, maps). Older commits use the old name. A name search the same day found a
   small Mac app "PaperArcade" (pencil-and-paper games) and an itch.io game "The Paper Arcade"; no big brand.
+  **Folder still `PaperPlatformer`** until 5zorro renames it to `PaperArcade` (Windows refused while the session had
+  it open); `--directory` in the `paperarcade` launch.json entry must change with it.
 - **Maps: arranged in the app, joined edge to edge** (5zorro chose this, 2026-12-15). Asked about linking 9 sheets,
   possibly by writing a page number in the goal box. Chosen instead: scan each sheet, save it, place it on a board.
   Why: existing sheets work with no new marks; the scanner can't read handwritten numbers; yellow keeps one meaning.
