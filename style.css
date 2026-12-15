@@ -19,6 +19,10 @@ h2 { font-size: 1.05em; margin: 1.2em 0 0.4em; }
 .mode input { width: 20px; height: 20px; vertical-align: middle; }
 #photo { width: 100%; display: block; touch-action: none; border-radius: 6px; }
 #preview { width: 100%; max-width: 480px; image-rendering: pixelated; border: 1px solid #ccc; }
+/* While fixing squares a drag paints instead of scrolling, and the picture may use the full width. */
+#preview.editing { touch-action: none; cursor: crosshair; max-width: none; }
+#fix-palette .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; }
+#fix-palette .btn.selected { border: 2px solid #f25aa8; box-shadow: 0 0 0 3px #f25aa855; }
 .name { padding: 10px; border: 1px solid #bbb; border-radius: 8px; font: inherit; min-width: 12em; }
 
 /* Map screen */

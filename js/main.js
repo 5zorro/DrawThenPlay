@@ -3,7 +3,8 @@ import { LEGEND, BY_ID } from './legend.js';
 import { photoFromFile, locateSheet, ORIENT_MIN_CONTRAST } from './pipeline.js';
 import { scanSheet } from './scan.js';
 import { buildLevel } from './level.js';
-import { createPhotoView, drawGridPreview } from './check-view.js';
+import { createPhotoView } from './check-view.js';
+import { createGridEditor } from './grid-editor.js';
 import { startGame } from './game.js';
 import { attachInput } from './input.js';
 import { DEMO_LEVEL } from './demo-level.js';
@@ -28,6 +29,10 @@ const state = { playStart: 0, playGrid: null, photo: null, img: null, corners: n
 $('legend-list').innerHTML = LEGEND.map(
   (e) => `<li><span class="sw" style="background:${e.display}"></span><b>${e.marker}</b> = ${e.label}</li>`,
 ).join('');
+
+const editor = createGridEditor({
+  canvas: $('preview'), palette: $('fix-palette'), toggle: $('btn-fix'), undo: $('btn-fix-undo'), status: $('fix-status'),
+}, () => { state.droppedFixes = 0; showWarnings(); });
 
 const photoView = createPhotoView($('photo'), {
   onCornersMoved(corners) {
@@ -60,6 +65,8 @@ async function usePhoto(makePhoto, label) {
     $('check-msg').textContent = msg;
     nav.go('scr-check');
     photoView.set({ photo, corners: state.corners, scan: null });
+    editor.set(null); // a new photo: fixes made to the last sheet don't carry over (and aren't "dropped")
+    state.droppedFixes = 0;
     rescan();
   } catch (err) {
     console.error(err);
@@ -80,28 +87,34 @@ const SWATCH_SOURCE = {
   outside: 'legend box is outside the photo, using a guessed colour',
 };
 
+// A fresh reading of the sheet (new photo, moved corners, Rotate). Hand fixes start over.
 function rescan() {
   state.scan = scanSheet(state.img, state.corners);
   photoView.set({ corners: state.corners, scan: state.scan });
   $('btn-play').disabled = $('btn-save').disabled = !state.scan;
-  if (!state.scan) {
-    // Corners in a line or crossed: no sheet shape. Clear the old results so they can't mislead.
-    drawGridPreview($('preview'), null);
-    $('swatch-report').innerHTML = '';
-    $('warnings').innerHTML = "<li>Those four corners don't make a page shape. Drag the circles onto the corner squares.</li>";
-    return;
-  }
-  drawGridPreview($('preview'), state.scan.grid);
-  $('swatch-report').innerHTML = state.scan.swatches.map((s) => {
+  // Added up, so the warning stays through several Rotates; cleared by the next fix or photo.
+  state.droppedFixes = (state.droppedFixes || 0) + editor.set(state.scan?.grid ?? null);
+  $('swatch-report').innerHTML = !state.scan ? '' : state.scan.swatches.map((s) => {
     const e = BY_ID[s.id];
     const rgb = s.rgb.map((v) => Math.round(Math.min(1, v) * 255)).join(',');
     return `<li><span class="sw" style="background:rgb(${rgb})"></span>${e.label} (${e.marker}): ${SWATCH_SOURCE[s.source]}</li>`;
   }).join('');
-  const warnings = buildLevel(state.scan.grid).warnings;
+  showWarnings();
+}
+
+// Warnings about the reading and about the level as it will be played (with hand fixes).
+function showWarnings() {
+  if (!state.scan) {
+    // Corners in a line or crossed: no sheet shape. The old results were cleared so they can't mislead.
+    $('warnings').innerHTML = "<li>Those four corners don't make a page shape. Drag the circles onto the corner squares.</li>";
+    return;
+  }
+  const warnings = buildLevel(editor.grid()).warnings;
   if (state.scan.outside) warnings.unshift(`${state.scan.outside} square(s) are outside the photo and read as blank. Fit the whole page in the picture.`);
   for (const [a, b] of state.scan.similar) {
     warnings.push(`The ${BY_ID[a].marker} and ${BY_ID[b].marker} legend boxes look almost the same, so those squares may be mixed up.`);
   }
+  if (state.droppedFixes) warnings.push(`The sheet was read again, so your ${state.droppedFixes} hand-fixed square(s) went back to what was read.`);
   $('warnings').innerHTML = warnings.map((w) => `<li>${w}</li>`).join('');
 }
 
@@ -130,7 +143,7 @@ bindModeCheckbox($('map-mode-topdown'));
 
 $('btn-save').addEventListener('click', () => {
   if (!state.scan) return;
-  const { sheet, kept } = saveSheet($('sheet-name').value, state.scan.grid);
+  const { sheet, kept } = saveSheet($('sheet-name').value, editor.grid());
   $('sheet-name').value = '';
   $('check-msg').textContent = kept
     ? `Saved as "${sheet.name}". Take another photo for the next sheet, or open the map to put them together.`
@@ -221,7 +234,7 @@ function enter(id) {
   return id;
 }
 
-$('btn-play').addEventListener('click', () => { if (state.scan) startPlay(state.scan.grid, 'scr-check'); });
+$('btn-play').addEventListener('click', () => { if (state.scan) startPlay(editor.grid(), 'scr-check'); });
 $('btn-again').addEventListener('click', () => { if (runGame()) nav.back(state.playFrom); });
 $('btn-back').addEventListener('click', () => nav.back(state.playFrom));
 
