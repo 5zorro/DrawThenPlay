@@ -12,8 +12,9 @@ Plain HTML and JavaScript modules, no build step. Serve the folder with any stat
 for example `python -m http.server 8767`, and open http://localhost:8767. Developer notes
 (how a photo becomes a level, decisions, test numbers) are in [handoff.md](handoff.md).
 
-Not yet tried on real photos of real marker drawings: the scanner has only been checked on
-generated fake photos.
+Status: tested on generated fake photos and on the first two real sheets (one in marker, one in
+crayon), both read and played. Crayon colours can be misread; "Fix squares" on the check screen
+corrects single squares by hand.
 
 ## License
 

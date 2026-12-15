@@ -13,6 +13,12 @@ export function createNav(enter, startId) {
 
   function land(id, d, push) {
     const shown = enter(id);
+    // enter() may stay on the current screen (a game that failed to start): no new entry then,
+    // or Back would seem to do nothing.
+    if (push && shown === current) {
+      push = false;
+      d = depth();
+    }
     const entry = { screen: shown, depth: d };
     if (push) history.pushState(entry, '', url(shown));
     else history.replaceState(entry, '', url(shown));

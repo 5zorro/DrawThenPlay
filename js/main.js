@@ -23,8 +23,19 @@ function show(id) {
   for (const s of screens) $(s).hidden = s !== id;
 }
 
-// playFrom: the screen Back returns to from play ('scr-check' or 'scr-map').
-const state = { playStart: 0, playGrid: null, photo: null, img: null, corners: null, scan: null, game: null, input: null, playFrom: 'scr-check' };
+// Everything the screens share, in one place:
+// - photo, img: the current photo and its pixels; corners: where the sheet's corners are now,
+//   foundCorners: where they were first found (Reset corners), cornersLocked: whether a drag moves them;
+// - scan: the latest reading; droppedFixes: hand fixes lost to re-reading, for the warning;
+// - playGrid, playStart, playFrom: the level being played, the picked start, and the screen Back returns to;
+//   playError: a failed "Play again", shown on the screen Back lands on;
+// - game, input: the running game and its controls (null when not playing).
+const state = {
+  photo: null, img: null, corners: null, foundCorners: null, cornersLocked: true,
+  scan: null, droppedFixes: 0,
+  playGrid: null, playStart: 0, playFrom: 'scr-check', playError: null,
+  game: null, input: null,
+};
 
 $('legend-list').innerHTML = LEGEND.map(
   (e) => `<li><span class="sw" style="background:${e.display}"></span><b>${e.marker}</b> = ${e.label}</li>`,
@@ -56,6 +67,7 @@ $('btn-corners').addEventListener('click', () => {
   photoView.set({ locked: state.cornersLocked });
   showCornerControls();
 });
+showCornerControls(); // set the button's label (index.html leaves it empty)
 $('btn-corners-reset').addEventListener('click', () => {
   state.corners = state.foundCorners.map((c) => [...c]);
   $('check-msg').textContent = 'Corners put back where they were found.';
@@ -71,8 +83,8 @@ async function usePhoto(makePhoto, label) {
   await new Promise((r) => setTimeout(r, 30)); // let the note paint first
   try {
     const photo = await makePhoto();
+    const loc = locateSheet(photo); // may throw: then the last sheet stays as it was
     state.photo = photo;
-    const loc = locateSheet(photo);
     state.img = loc.img;
     state.corners = loc.corners;
     state.foundCorners = loc.corners.map((c) => [...c]);
@@ -243,7 +255,8 @@ function enter(id) {
   if (id === 'scr-play' && !state.playGrid) id = 'scr-start';
   startPicker.close(); // Back while the picker is open: drop it
   stopGame(); // a game runs only while its screen shows
-  let error = null;
+  let error = state.playError;
+  state.playError = null;
   if (id === 'scr-play') {
     error = runGame();
     if (error) id = state.playFrom;
@@ -260,7 +273,12 @@ function enter(id) {
 }
 
 $('btn-play').addEventListener('click', () => { if (state.scan) startPlay(editor.grid(), 'scr-check'); });
-$('btn-again').addEventListener('click', () => { if (runGame()) nav.back(state.playFrom); });
+$('btn-again').addEventListener('click', () => {
+  const error = runGame();
+  if (!error) return;
+  state.playError = error; // shown by enter() once Back lands
+  nav.back(state.playFrom);
+});
 $('btn-back').addEventListener('click', () => nav.back(state.playFrom));
 
 // After a reload only the map screen can be rebuilt (its sheets are saved); others start over.

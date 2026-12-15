@@ -5,6 +5,7 @@ import { BY_ID, UNKNOWN } from './legend.js';
 import { applyH } from './homography.js';
 
 const CORNER_NAMES = ['TL', 'TR', 'BR', 'BL'];
+export const HANDLE_COLOR = '#ff9800'; // corner handles; also marks hand-fixed squares (grid-editor.js)
 
 export function createPhotoView(canvas, { onCornersMoved }) {
   let photo = null, corners = null, scan = null;
@@ -58,8 +59,8 @@ export function createPhotoView(canvas, { onCornersMoved }) {
       ctx.globalAlpha = locked ? 0.55 : 1;
       corners.forEach((p, i) => {
         const [u, v] = P(p);
-        ctx.strokeStyle = '#ff9800';
-        ctx.fillStyle = '#ff980055';
+        ctx.strokeStyle = HANDLE_COLOR;
+        ctx.fillStyle = `${HANDLE_COLOR}55`;
         ctx.lineWidth = 3 * dpr;
         ctx.beginPath();
         ctx.arc(u, v, 16 * dpr, 0, Math.PI * 2);

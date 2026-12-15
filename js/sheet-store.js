@@ -11,6 +11,8 @@ export const MAP_MAX = 5; // largest map, in sheets each way
 const memory = {};
 
 function read(key) {
+  // This visit's copy wins: it is always the newest, also when storing it failed (storage full).
+  if (key in memory) return memory[key];
   try {
     const text = localStorage.getItem(key);
     if (text !== null) return JSON.parse(text);

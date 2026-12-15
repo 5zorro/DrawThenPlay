@@ -7,6 +7,7 @@ import { listSheets, deleteSheet, loadLayout, saveLayout, resizeLayout, MAP_MAX 
 import { joinSheets } from './map.js';
 import { buildLevel } from './level.js';
 import { drawGridPreview } from './check-view.js';
+import { GRID } from './sheet-spec.js';
 
 const SEAM_OPEN = '#2fa84f', SEAM_SHUT = '#d8262f';
 
@@ -134,7 +135,7 @@ function label(text) {
 }
 
 function drawPreview(canvas, joined) {
-  const sh = joined.placed[0].sheet.grid.length, sw = joined.placed[0].sheet.grid[0].length;
+  const sw = GRID.cols, sh = GRID.rows;
   const cols = joined.grid[0].length;
   const px = Math.max(2, Math.min(12, Math.floor(900 / cols)));
   drawGridPreview(canvas, joined.grid, px);

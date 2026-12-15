@@ -11,7 +11,9 @@
   @media print {
     .bar { display: none; }
     html, body { background: #fff; }
-    #sheet svg { margin: 0; box-shadow: none; }
+    /* Scale the sheet to the printable area: phone browsers often print with margins and
+       headers anyway, and an exactly page-sized sheet then spills onto a second page. */
+    #sheet svg { margin: 0; box-shadow: none; width: 100%; height: auto; max-height: 100vh; }
   }
 </style>
 </head>

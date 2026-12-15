@@ -7,10 +7,10 @@
 // Painting a square back to its read colour removes the outline. Re-reading the sheet
 // (moved corners, Rotate) starts again from the new reading.
 import { LEGEND } from './legend.js';
-import { drawGridPreview } from './check-view.js';
+import { drawGridPreview, HANDLE_COLOR } from './check-view.js';
 
 const PX = 12; // canvas pixels per square (as drawGridPreview's default)
-const FIXED = '#ff9800'; // same orange as the corner handles
+const FIXED = HANDLE_COLOR; // same orange as the corner handles
 const BRUSHES = [{ id: null, label: 'Blank', display: '#fbf8ef' }, ...LEGEND];
 
 // el: { canvas, palette, toggle, undo, status }; onChange() runs after every change.
@@ -92,6 +92,8 @@ export function createGridEditor(el, onChange) {
       n ? `${n} square${n === 1 ? '' : 's'} changed by hand (orange outline).` : '',
     ].filter(Boolean).join(' ');
   }
+
+  render(); // labels and lock state come from here only (index.html leaves the button empty)
 
   return {
     // A new reading of the sheet (or null when there is none): hand fixes start over.

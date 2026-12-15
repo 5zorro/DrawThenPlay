@@ -2,6 +2,11 @@
 predictions.md
 # Private to-do list, as in the other 5zorro repos.
 openitems.md
+# Photos of real sheets: private test material, never published (two were pushed by accident once).
+photos/
+*.jpg
+*.jpeg
+*.heic
 # OS clutter
 Thumbs.db
 desktop.ini

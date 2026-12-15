@@ -1,7 +1,8 @@
 // Joins saved sheets into one big map. Pure data, like level.js: the joined grid goes
 // through buildLevel() exactly as a single sheet does, so all colour rules carry over
-// (one pink start and one yellow goal for the whole map; green pieces use the nearest
-// blue pivot even across a sheet edge).
+// (a start and a goal anywhere on the map, a start picker when there are several pink
+// starts; green pieces use the nearest blue pivot even across a sheet edge).
+import { GRID } from './sheet-spec.js';
 //
 // - Sheets touch edge to edge with no gap: the last column of one sheet sits right next
 //   to the first column of the sheet to its right.
@@ -27,7 +28,7 @@ export function joinSheets(layout, sheets) {
   const placed = cells.map((p) => ({ ...p, col: p.col - c0, row: p.row - r0 }));
   const cols = Math.max(...placed.map((p) => p.col)) + 1;
   const rows = Math.max(...placed.map((p) => p.row)) + 1;
-  const sw = placed[0].sheet.grid[0].length, sh = placed[0].sheet.grid.length;
+  const sw = GRID.cols, sh = GRID.rows; // every saved sheet has this size (sheet-store.js checks)
 
   const grid = Array.from({ length: rows * sh }, () => new Array(cols * sw).fill(null));
   for (const p of placed)
@@ -39,7 +40,7 @@ export function joinSheets(layout, sheets) {
 
 // The placed sheet a point (in squares) falls on, or null for an empty spot.
 export function sheetAt(joined, x, y) {
-  const sh = joined.placed[0].sheet.grid.length, sw = joined.placed[0].sheet.grid[0].length;
+  const sw = GRID.cols, sh = GRID.rows;
   return joined.placed.find((p) => p.col === Math.floor(x / sw) && p.row === Math.floor(y / sh)) ?? null;
 }
 
