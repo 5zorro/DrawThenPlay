@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paper Platformer – printable sheet</title>
+<style>
+  @page { size: letter landscape; margin: 0; }
+  html, body { margin: 0; background: #ddd; }
+  .bar { font: 15px sans-serif; padding: 10px; display: flex; gap: 12px; align-items: center; }
+  #sheet svg { display: block; margin: 0 auto 20px; background: #fff; box-shadow: 0 2px 10px #0003; }
+  @media print {
+    .bar { display: none; }
+    html, body { background: #fff; }
+    #sheet svg { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <button onclick="print()">Print</button>
+  <span>US Letter, landscape. Scaling doesn't matter, but keep the 4 corner squares on the page.</span>
+  <a href="index.html">Back to the game</a>
+</div>
+<div id="sheet"></div>
+<script type="module">
+  import { buildSheetSvg } from './js/sheet.js';
+  document.getElementById('sheet').appendChild(buildSheetSvg());
+</script>
+</body>
+</html>

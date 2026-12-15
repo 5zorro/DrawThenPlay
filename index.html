@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Paper Platformer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="scr-start" class="page">
+  <h1>Paper Platformer</h1>
+  <p>Draw a level on the printed sheet with markers, photograph it, and play it.</p>
+  <div class="buttons">
+    <label class="btn primary">Take photo<input id="file-camera" type="file" accept="image/*" capture="environment" hidden></label>
+    <label class="btn">Choose photo<input id="file-pick" type="file" accept="image/*" hidden></label>
+    <a class="btn" href="sheet.html">Print a blank sheet</a>
+    <button id="btn-demo" class="btn">Try the demo (fake photo)</button>
+  </div>
+  <h2>Colours</h2>
+  <ul id="legend-list" class="legend"></ul>
+  <p class="small">A green piece never tilts. It stays the distance you drew from the nearest blue pivot, held by a
+    stiff rod: in a side scroller it swings, in a top-down game you can shove it around the pivot.
+    With no blue anywhere, green pieces are free blocks you can push. Pencil and grid lines are ignored.</p>
+  <p class="small">Side scroller: ◀ ▶ walk, ▲ jump (arrow keys or space). Top-down driving: ▲ gas, ▼ brake and
+    reverse, ◀ ▶ steer.</p>
+</section>
+
+<section id="scr-check" class="page" hidden>
+  <p id="check-msg" class="msg"></p>
+  <canvas id="photo"></canvas>
+  <label class="mode"><input id="mode-topdown" type="checkbox"> Top-down driving game
+    <span class="small">(unticked: side scroller)</span></label>
+  <div class="buttons">
+    <button id="btn-play" class="btn primary">Play</button>
+    <button id="btn-rotate" class="btn">Rotate 90°</button>
+    <button id="btn-new" class="btn">New photo</button>
+  </div>
+  <h2>What I read</h2>
+  <canvas id="preview"></canvas>
+  <ul id="warnings" class="warnings"></ul>
+  <h2>Reference colours</h2>
+  <ul id="swatch-report" class="legend"></ul>
+</section>
+
+<section id="scr-play" hidden>
+  <canvas id="game"></canvas>
+  <button id="btn-back" class="btn corner">Back</button>
+  <div id="win" class="win" hidden><p>You made it!</p><button id="btn-again" class="btn primary">Play again</button></div>
+  <div class="pad left"><button id="b-left">◀</button><button id="b-right">▶</button></div>
+  <div class="pad right"><button id="b-down" hidden>▼</button><button id="b-jump">▲</button></div>
+</section>
+
+<div id="busy" class="busy" hidden>Reading the sheet…</div>
+
+<script src="vendor/matter.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

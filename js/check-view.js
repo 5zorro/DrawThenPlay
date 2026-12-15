@@ -1,0 +1,139 @@
+// The check screen's drawings: the photo with what was read laid over it (corner
+// handles you can drag), and a flat preview of the grid as read.
+import { GRID, cellRect } from './sheet-spec.js';
+import { BY_ID } from './legend.js';
+import { applyH } from './homography.js';
+
+const CORNER_NAMES = ['TL', 'TR', 'BR', 'BL'];
+
+export function createPhotoView(canvas, { onCornersMoved }) {
+  let photo = null, corners = null, scan = null;
+  let fit = { s: 1, ox: 0, oy: 0 };
+  let drag = -1;
+
+  function draw() {
+    if (!photo) return;
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth;
+    const cssH = cssW * (photo.height / photo.width);
+    canvas.style.height = `${cssH}px`;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    fit = { s: canvas.width / photo.width, ox: 0, oy: 0 };
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
+    const P = ([x, y]) => [x * fit.s, y * fit.s];
+
+    if (scan) {
+      // Grid outline as the scanner sees it.
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 2 * dpr;
+      ctx.beginPath();
+      const g = [[GRID.x, GRID.y], [GRID.x + GRID.cols * GRID.cell, GRID.y],
+        [GRID.x + GRID.cols * GRID.cell, GRID.y + GRID.rows * GRID.cell], [GRID.x, GRID.y + GRID.rows * GRID.cell]];
+      g.forEach(([x, y], i) => {
+        const [u, v] = P(applyH(scan.H, x, y));
+        i ? ctx.lineTo(u, v) : ctx.moveTo(u, v);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      // A dot in the middle of each square that was read as a colour.
+      for (const cell of scan.cells) {
+        if (!cell.id) continue;
+        const rc = cellRect(cell.c, cell.r);
+        const [u, v] = P(applyH(scan.H, rc.x + rc.w / 2, rc.y + rc.h / 2));
+        ctx.fillStyle = cell.id === 'unknown' ? '#ff00ff' : BY_ID[cell.id].display;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.arc(u, v, 3.5 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    if (corners) {
+      corners.forEach((p, i) => {
+        const [u, v] = P(p);
+        ctx.strokeStyle = '#ff9800';
+        ctx.fillStyle = '#ff980055';
+        ctx.lineWidth = 3 * dpr;
+        ctx.beginPath();
+        ctx.arc(u, v, 16 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.font = `bold ${12 * dpr}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(CORNER_NAMES[i], u, v);
+      });
+    }
+  }
+
+  const toPhoto = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const k = canvas.width / rect.width;
+    return [((e.clientX - rect.left) * k) / fit.s, ((e.clientY - rect.top) * k) / fit.s];
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!corners) return;
+    const p = toPhoto(e);
+    const grab = (40 * (canvas.width / canvas.getBoundingClientRect().width)) / fit.s;
+    let best = -1, bestD = grab;
+    corners.forEach((c, i) => {
+      const d = Math.hypot(c[0] - p[0], c[1] - p[1]);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best < 0) return;
+    drag = best;
+    canvas.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (drag < 0) return;
+    corners[drag] = toPhoto(e);
+    draw();
+  });
+  const end = () => {
+    if (drag < 0) return;
+    drag = -1;
+    onCornersMoved(corners.map((c) => [...c]));
+  };
+  canvas.addEventListener('pointerup', end);
+  canvas.addEventListener('pointercancel', end);
+  window.addEventListener('resize', draw);
+
+  return {
+    set(next) {
+      if ('photo' in next) photo = next.photo;
+      if ('corners' in next) corners = next.corners.map((c) => [...c]);
+      if ('scan' in next) scan = next.scan;
+      draw();
+    },
+  };
+}
+
+export function drawGridPreview(canvas, grid) {
+  const px = 12;
+  canvas.width = GRID.cols * px;
+  canvas.height = GRID.rows * px;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fbf8ef';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = '#e3ddcc';
+  for (let r = 0; r < GRID.rows; r++)
+    for (let c = 0; c < GRID.cols; c++) {
+      const id = grid[r][c];
+      if (id) {
+        ctx.fillStyle = id === 'unknown' ? '#ff00ff' : BY_ID[id].display;
+        ctx.fillRect(c * px, r * px, px, px);
+        if (id === 'unknown') {
+          ctx.fillStyle = '#fff';
+          ctx.font = `bold ${px - 2}px sans-serif`;
+          ctx.fillText('?', c * px + 3, r * px + px - 2);
+        }
+      } else {
+        ctx.strokeRect(c * px + 0.5, r * px + 0.5, px - 1, px - 1);
+      }
+    }
+}

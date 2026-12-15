@@ -1,0 +1,6 @@
+# Private working log (global rule: predictions logs stay out of repos that may go public).
+predictions.md
+# OS clutter
+Thumbs.db
+desktop.ini
+.DS_Store
