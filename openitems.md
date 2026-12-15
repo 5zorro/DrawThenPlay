@@ -40,8 +40,8 @@
     squares on screen (js/game.js draws the whole map every frame).
 17. **Saved sheets live in one browser** (localStorage): no export, backup or sharing between devices yet, and clearing
     site data deletes them. A save/load file would fix both.
+18. **`drawGridPreview` lives in js/check-view.js** but the map screen uses it too (separation of concerns): move it to
+    its own file if a third screen needs it.
 19. **Old and new files can mix after an update** (browser cache; GitHub Pages caches ~10 minutes): a module error like
     "does not provide an export" right after a push. Fix if it bites on the phone: a version number in the script and
     import URLs, or a service worker that updates all files together.
-18. **`drawGridPreview` lives in js/check-view.js** but the map screen uses it too (separation of concerns): move it to
-    its own file if a third screen needs it.
