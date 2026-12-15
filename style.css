@@ -17,7 +17,9 @@ h2 { font-size: 1.05em; margin: 1.2em 0 0.4em; }
 .warnings li { color: #8a4b00; }
 .mode { display: block; margin-top: 12px; font-weight: 600; }
 .mode input { width: 20px; height: 20px; vertical-align: middle; }
-#photo { width: 100%; display: block; touch-action: none; border-radius: 6px; }
+#photo { width: 100%; display: block; border-radius: 6px; }
+/* Only while the corners are unlocked does a drag on the photo move a corner instead of scrolling. */
+#photo.unlocked { touch-action: none; }
 #preview { width: 100%; max-width: 480px; image-rendering: pixelated; border: 1px solid #ccc; }
 /* While fixing squares a drag paints instead of scrolling, and the picture may use the full width. */
 #preview.editing { touch-action: none; cursor: crosshair; max-width: none; }

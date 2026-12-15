@@ -81,7 +81,8 @@ export function createGridEditor(el, onChange) {
     }
     const n = fixedCount();
     el.toggle.disabled = !grid;
-    el.toggle.textContent = editing ? 'Done fixing' : 'Fix squares';
+    // Locked by default so a thumb scrolling past the picture can't paint (5zorro's request).
+    el.toggle.textContent = editing ? '🔓 Done fixing' : '🔒 Fix squares';
     el.palette.hidden = !editing;
     [...el.palette.children].forEach((b, i) => b.classList.toggle('selected', i === brush));
     el.canvas.classList.toggle('editing', editing);

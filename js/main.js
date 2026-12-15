@@ -39,7 +39,28 @@ const photoView = createPhotoView($('photo'), {
     state.corners = corners;
     $('check-msg').textContent = 'Read the sheet again using the corners you placed.';
     rescan();
+    showCornerControls();
   },
+});
+
+// Corners start locked when all four were found (nothing to fix, and a scrolling thumb can't
+// knock them), unlocked when some weren't (they need dragging). Reset puts back the corners
+// as first found, including the orientation, so it also undoes Rotate.
+function showCornerControls() {
+  $('btn-corners').textContent = state.cornersLocked ? '🔒 Move corners' : '🔓 Done moving';
+  const moved = JSON.stringify(state.corners) !== JSON.stringify(state.foundCorners);
+  $('btn-corners-reset').hidden = !moved;
+}
+$('btn-corners').addEventListener('click', () => {
+  state.cornersLocked = !state.cornersLocked;
+  photoView.set({ locked: state.cornersLocked });
+  showCornerControls();
+});
+$('btn-corners-reset').addEventListener('click', () => {
+  state.corners = state.foundCorners.map((c) => [...c]);
+  $('check-msg').textContent = 'Corners put back where they were found.';
+  rescan();
+  showCornerControls();
 });
 
 // makePhoto: a function returning the photo canvas (or a promise of it). It runs only
@@ -54,9 +75,11 @@ async function usePhoto(makePhoto, label) {
     const loc = locateSheet(photo);
     state.img = loc.img;
     state.corners = loc.corners;
+    state.foundCorners = loc.corners.map((c) => [...c]);
+    state.cornersLocked = loc.found;
     let msg;
     if (!loc.found) {
-      msg = `Couldn't find all 4 corner squares (found ${loc.candidates}). Drag the orange circles onto the corner squares.`;
+      msg = `Couldn't find all 4 corner squares (found ${loc.candidates}). Drag the orange circles onto the corner squares, then press Done moving.`;
     } else if (loc.orientContrast < ORIENT_MIN_CONTRAST) {
       msg = 'Found the corners but not the small orientation square next to the top-left one. If the page reads sideways, use Rotate.';
     } else {
@@ -64,7 +87,8 @@ async function usePhoto(makePhoto, label) {
     }
     $('check-msg').textContent = msg;
     nav.go('scr-check');
-    photoView.set({ photo, corners: state.corners, scan: null });
+    photoView.set({ photo, corners: state.corners, scan: null, locked: state.cornersLocked });
+    showCornerControls();
     editor.set(null); // a new photo: fixes made to the last sheet don't carry over (and aren't "dropped")
     state.droppedFixes = 0;
     rescan();
@@ -106,7 +130,7 @@ function rescan() {
 function showWarnings() {
   if (!state.scan) {
     // Corners in a line or crossed: no sheet shape. The old results were cleared so they can't mislead.
-    $('warnings').innerHTML = "<li>Those four corners don't make a page shape. Drag the circles onto the corner squares.</li>";
+    $('warnings').innerHTML = "<li>Those four corners don't make a page shape. Press Reset corners, or Move corners and drag the circles onto the corner squares.</li>";
     return;
   }
   const warnings = buildLevel(editor.grid()).warnings;
@@ -135,6 +159,7 @@ $('btn-rotate').addEventListener('click', () => {
   // Turn the corner order by one step: the page reads rotated 90°.
   state.corners = [...state.corners.slice(1), state.corners[0]];
   rescan();
+  showCornerControls();
 });
 $('btn-check-map').addEventListener('click', () => nav.go('scr-map'));
 

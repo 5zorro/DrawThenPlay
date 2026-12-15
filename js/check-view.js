@@ -1,5 +1,5 @@
 // The check screen's drawings: the photo with what was read laid over it (corner
-// handles you can drag), and a flat preview of the grid as read.
+// handles you can drag once unlocked), and a flat preview of the grid as read.
 import { GRID, cellRect } from './sheet-spec.js';
 import { BY_ID, UNKNOWN } from './legend.js';
 import { applyH } from './homography.js';
@@ -10,6 +10,9 @@ export function createPhotoView(canvas, { onCornersMoved }) {
   let photo = null, corners = null, scan = null;
   let fit = { s: 1, ox: 0, oy: 0 };
   let drag = -1;
+  // Locked: the handles can't be grabbed and a touch on the photo scrolls the page, so a
+  // thumb scrolling past can't knock the corners (5zorro's phone, 2026-12-15).
+  let locked = true;
 
   function draw() {
     if (!photo) return;
@@ -52,6 +55,7 @@ export function createPhotoView(canvas, { onCornersMoved }) {
       }
     }
     if (corners) {
+      ctx.globalAlpha = locked ? 0.55 : 1;
       corners.forEach((p, i) => {
         const [u, v] = P(p);
         ctx.strokeStyle = '#ff9800';
@@ -67,6 +71,7 @@ export function createPhotoView(canvas, { onCornersMoved }) {
         ctx.textBaseline = 'middle';
         ctx.fillText(CORNER_NAMES[i], u, v);
       });
+      ctx.globalAlpha = 1;
     }
   }
 
@@ -76,7 +81,7 @@ export function createPhotoView(canvas, { onCornersMoved }) {
     return [((e.clientX - rect.left) * k) / fit.s, ((e.clientY - rect.top) * k) / fit.s];
   };
   canvas.addEventListener('pointerdown', (e) => {
-    if (!corners) return;
+    if (!corners || locked) return;
     const p = toPhoto(e);
     const grab = (40 * (canvas.width / canvas.getBoundingClientRect().width)) / fit.s;
     let best = -1, bestD = grab;
@@ -108,6 +113,10 @@ export function createPhotoView(canvas, { onCornersMoved }) {
       if ('photo' in next) photo = next.photo;
       if ('corners' in next) corners = next.corners.map((c) => [...c]);
       if ('scan' in next) scan = next.scan;
+      if ('locked' in next) {
+        locked = next.locked;
+        canvas.classList.toggle('unlocked', !locked);
+      }
       draw();
     },
   };

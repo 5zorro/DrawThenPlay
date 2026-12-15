@@ -96,6 +96,10 @@ ledge makes the player bump their head on the jump up: leave a free column betwe
   5 x 5 copies of the demo: 16.6 ms mean frame, 60 physics steps/s, on this PC (not a phone).
 - Screen history (2026-12-15, after 5zorro's phone Back button left the page): Back stepped play → map → check → start
   with the game stopped; Forward, the in-app Back button and a reload on #map also checked, in the browser pane only.
+- Locks and Reset corners (2026-12-15, after a scrolling thumb painted squares and knocked a corner on 5zorro's phone):
+  corners and Fix squares both start locked (🔒) and must be unlocked (🔓) to change; locked, the photo scrolls the page.
+  Corners start unlocked only when not all four were found. Reset corners restores the found corners (also undoes Rotate).
+  Checked with real mouse drags in the browser pane; the not-found case (starts unlocked) is untested.
 - Fix squares (2026-12-15, asked for after the first real crayon sheet misread yellow-green and had an unbeatable jump):
   tap, drag, paint-back, Undo all, saving and Play all use the fixed level; Rotate drops fixes with a warning that stays
   until the next fix or photo. Tested with synthetic pointer events in the browser pane, not with a finger on a phone.
