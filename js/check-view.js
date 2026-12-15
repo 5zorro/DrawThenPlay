@@ -1,7 +1,7 @@
 // The check screen's drawings: the photo with what was read laid over it (corner
 // handles you can drag), and a flat preview of the grid as read.
 import { GRID, cellRect } from './sheet-spec.js';
-import { BY_ID } from './legend.js';
+import { BY_ID, UNKNOWN } from './legend.js';
 import { applyH } from './homography.js';
 
 const CORNER_NAMES = ['TL', 'TR', 'BR', 'BL'];
@@ -17,8 +17,8 @@ export function createPhotoView(canvas, { onCornersMoved }) {
     const cssW = canvas.clientWidth;
     const cssH = cssW * (photo.height / photo.width);
     canvas.style.height = `${cssH}px`;
-    canvas.width = Math.round(cssW * dpr);
-    canvas.height = Math.round(cssH * dpr);
+    const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
     fit = { s: canvas.width / photo.width, ox: 0, oy: 0 };
     const ctx = canvas.getContext('2d');
     ctx.drawImage(photo, 0, 0, canvas.width, canvas.height);
@@ -42,7 +42,7 @@ export function createPhotoView(canvas, { onCornersMoved }) {
         if (!cell.id) continue;
         const rc = cellRect(cell.c, cell.r);
         const [u, v] = P(applyH(scan.H, rc.x + rc.w / 2, rc.y + rc.h / 2));
-        ctx.fillStyle = cell.id === 'unknown' ? '#ff00ff' : BY_ID[cell.id].display;
+        ctx.fillStyle = (BY_ID[cell.id] ?? UNKNOWN).display;
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 1.5 * dpr;
         ctx.beginPath();
@@ -123,11 +123,11 @@ export function drawGridPreview(canvas, grid) {
   ctx.strokeStyle = '#e3ddcc';
   for (let r = 0; r < GRID.rows; r++)
     for (let c = 0; c < GRID.cols; c++) {
-      const id = grid[r][c];
+      const id = grid ? grid[r][c] : null;
       if (id) {
-        ctx.fillStyle = id === 'unknown' ? '#ff00ff' : BY_ID[id].display;
+        ctx.fillStyle = (BY_ID[id] ?? UNKNOWN).display;
         ctx.fillRect(c * px, r * px, px, px);
-        if (id === 'unknown') {
+        if (id === UNKNOWN.id) {
           ctx.fillStyle = '#fff';
           ctx.font = `bold ${px - 2}px sans-serif`;
           ctx.fillText('?', c * px + 3, r * px + px - 2);

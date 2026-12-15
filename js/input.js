@@ -23,6 +23,11 @@ export function attachInput({ left, right, jump, down }) {
   const keyDown = onKey(true), keyUp = onKey(false);
   window.addEventListener('keydown', keyDown);
   window.addEventListener('keyup', keyUp);
+  // Switching app or tab swallows the keyup: let go of everything so nothing sticks.
+  const releaseAll = () => { state.left = state.right = state.jump = state.down = false; };
+  const onVisibility = () => { if (document.hidden) releaseAll(); };
+  window.addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', onVisibility);
 
   const cleanups = [];
   for (const [name, btn] of Object.entries({ left, right, jump, down })) {
@@ -40,6 +45,8 @@ export function attachInput({ left, right, jump, down }) {
   state.detach = () => {
     window.removeEventListener('keydown', keyDown);
     window.removeEventListener('keyup', keyUp);
+    window.removeEventListener('blur', releaseAll);
+    document.removeEventListener('visibilitychange', onVisibility);
     cleanups.forEach((f) => f());
   };
   return state;

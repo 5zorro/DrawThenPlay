@@ -16,5 +16,8 @@ export const LEGEND = [
   { id: 'goal',   label: 'Goal',           marker: 'yellow', char: 'y', display: '#f2d21b', expected: [1.00, 0.90, 0.18] },
 ];
 
+// Squares whose colour is far from every legend colour. Shown on the check screen, ignored in play.
+export const UNKNOWN = { id: 'unknown', label: 'Unknown colour', display: '#ff00ff' };
+
 export const BY_ID = Object.fromEntries(LEGEND.map((e) => [e.id, e]));
 export const BY_CHAR = Object.fromEntries(LEGEND.map((e) => [e.char, e]));

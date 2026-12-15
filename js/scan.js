@@ -5,7 +5,7 @@
 // square the legend colour nearest its ink, using the colours from the sheet's own
 // legend boxes where they were filled in.
 import { MARKER_CENTERS, ORIENT_MARK, GRID, cellRect, legendBoxRect } from './sheet-spec.js';
-import { LEGEND } from './legend.js';
+import { LEGEND, UNKNOWN } from './legend.js';
 import { homographyFrom4, applyH } from './homography.js';
 
 // Tunable thresholds. Each was picked by reasoning, then checked against the synthetic
@@ -22,6 +22,7 @@ export const SCAN = {
   whiteAgree: 0.8,       // a neighbour counts as paper if at least this bright vs the border estimate…
   whiteMaxChroma: 0.12,  // …and about as colourless (excludes yellow, whose brightest samples are bright)
   whiteMinNeighbours: 6, // fewer agreeing neighbours than this: use the border estimate alone
+  minSwatchDistance: 20, // two legend boxes closer than this (Lab ΔE) are flagged as hard to tell apart
 };
 
 export function scanSheet(img, corners) {
@@ -39,17 +40,27 @@ export function scanSheet(img, corners) {
 
   const swatches = LEGEND.map((entry, i) => {
     const box = legendBoxRect(i, LEGEND.length);
-    const ink = inkOf(sample(box), white.belowGrid(box.x + box.w / 2));
-    return ink.fraction >= SCAN.cellInkFraction
-      ? { id: entry.id, rgb: ink.mean, lab: toLab(ink.mean), source: 'sheet' }
-      : { id: entry.id, rgb: entry.expected, lab: toLab(entry.expected), source: 'default' };
+    const samples = sample(box);
+    const ink = inkOf(samples, white.belowGrid(box.x + box.w / 2));
+    if (ink.fraction >= SCAN.cellInkFraction) return { id: entry.id, rgb: ink.mean, lab: toLab(ink.mean), source: 'sheet' };
+    const source = samples.length < FULL / 2 ? 'outside' : 'default';
+    return { id: entry.id, rgb: entry.expected, lab: toLab(entry.expected), source };
   });
+
+  // Legend boxes that read almost alike (wrong marker in a box, or pink vs red) would
+  // make the squares of those colours a coin toss: report them.
+  const similar = [];
+  for (let i = 0; i < swatches.length; i++)
+    for (let j = i + 1; j < swatches.length; j++)
+      if (deltaE(swatches[i].lab, swatches[j].lab) < SCAN.minSwatchDistance) similar.push([swatches[i].id, swatches[j].id]);
 
   const cells = [];
   const grid = [];
+  let outside = 0; // squares mostly outside the photo: they read as blank, so count them
   for (let r = 0; r < GRID.rows; r++) {
     grid.push([]);
     for (let c = 0; c < GRID.cols; c++) {
+      if (raw[r][c].length < FULL / 2) outside++;
       const ink = inkOf(raw[r][c], whiteAt(c, r));
       let id = null;
       let dist = null;
@@ -61,14 +72,16 @@ export function scanSheet(img, corners) {
           if (!best || d < best.d) best = { d, id: s.id };
         }
         dist = best.d;
-        id = best.d <= SCAN.unknownDistance ? best.id : 'unknown';
+        id = best.d <= SCAN.unknownDistance ? best.id : UNKNOWN.id;
       }
       grid[r].push(id);
       cells.push({ c, r, id, fraction: ink.fraction, rgb: ink.mean, dist });
     }
   }
-  return { H, grid, cells, swatches };
+  return { H, grid, cells, swatches, similar, outside };
 }
+
+const FULL = SCAN.samplesPerSide ** 2; // samples per rect when it is fully inside the photo
 
 // Which of the 4 cyclic orders of the corners is the right way up? Try each, and keep
 // the one that puts the orientation mark on dark ink and its blank spot on paper.

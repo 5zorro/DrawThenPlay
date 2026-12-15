@@ -36,6 +36,7 @@ export function startGame(canvas, level, input, { onWin, mode: modeId = 'side' }
     const parts = s.rects.map((r) => rectBody(r, { friction: 0.6 }));
     const body = parts.length === 1 ? parts[0] : Body.create({ parts });
     Body.setInertia(body, Infinity); // never rotates
+    body.friction = 0.6; // Matter takes friction from the parent body, not its parts
     body.frictionAir = mode.pieceAirFriction;
     body.label = 'swing';
     let rod = null;
@@ -122,6 +123,7 @@ export function startGame(canvas, level, input, { onWin, mode: modeId = 'side' }
       acc -= 1000 / 60;
       n++;
     }
+    if (n === 5) acc = 0; // too slow to keep up: run slower rather than fast-forward later
     draw();
     raf = requestAnimationFrame(frame);
   }
@@ -196,7 +198,6 @@ export function startGame(canvas, level, input, { onWin, mode: modeId = 'side' }
   }
 
   return {
-    restart() { state.won = false; state.deaths = -1; respawn(); },
     stop() { cancelAnimationFrame(raf); Engine.clear(engine); },
     state,
   };

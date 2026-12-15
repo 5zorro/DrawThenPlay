@@ -1,3 +1,5 @@
+import { UNKNOWN } from './legend.js';
+
 // Turns a grid of legend ids (from the scanner or a hand-written test level) into a
 // level description. Pure data, no physics: game.js builds bodies from this.
 //
@@ -6,9 +8,14 @@
 // - Each connected green piece is one rigid piece that never rotates. It is held to the
 //   nearest blue pivot by a rigid rod (rod length = drawn distance): it swings in a side
 //   scroller and can be shoved around the pivot top-down. With no blue on the page it is
-//   a free block (it falls in a side scroller, slides top-down).
+//   a free block (it falls in a side scroller, slides top-down). A pivot within half a
+//   square of the piece's centre pins the piece in place (see game.js); an off-centre
+//   pivot inside the piece makes it orbit that point.
 // - Pink marks the player start (largest pink patch). Red is a hazard. Yellow is the goal.
 // - Unknown colours are treated as blank paper.
+//
+// The player-facing copies of these rules (index.html, the printed sheet) are short
+// summaries; this comment is the full statement.
 
 export function buildLevel(grid) {
   const rows = grid.length;
@@ -38,7 +45,7 @@ export function buildLevel(grid) {
 
   const goals = rectsOf(grid, is('goal'));
   if (!goals.length) warnings.push('No yellow goal found: there is no way to win this level.');
-  const unknown = grid.flat().filter((id) => id === 'unknown').length;
+  const unknown = grid.flat().filter((id) => id === UNKNOWN.id).length;
   if (unknown) warnings.push(`${unknown} square(s) had a colour that matched nothing in the legend and were ignored.`);
 
   return {
