@@ -35,11 +35,15 @@
   <div class="buttons">
     <button id="btn-play" class="btn primary">Play</button>
     <button id="btn-rotate" class="btn">Rotate 90°</button>
-    <button id="btn-new" class="btn">New photo</button>
   </div>
+  <h2>Making a map from several sheets?</h2>
   <div class="buttons">
     <input id="sheet-name" class="name" type="text" maxlength="30" placeholder="Name this sheet">
     <button id="btn-save" class="btn">Save for a map</button>
+  </div>
+  <div class="buttons">
+    <label class="btn">Take another photo<input id="file-camera-again" type="file" accept="image/*" capture="environment" hidden></label>
+    <button id="btn-check-map" class="btn">Open the map</button>
   </div>
   <h2>What I read</h2>
   <canvas id="preview"></canvas>

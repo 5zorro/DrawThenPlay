@@ -9,7 +9,8 @@ import { attachInput } from './input.js';
 import { DEMO_LEVEL } from './demo-level.js';
 import { MODES } from './modes.js';
 import { currentMode, bindModeCheckbox } from './mode-setting.js';
-import { saveSheet } from './sheet-store.js';
+import { saveSheet, listSheets } from './sheet-store.js';
+import { createNav } from './nav.js';
 import { createMapView } from './map-view.js';
 import { renderSheet, photograph } from './synthetic.js';
 
@@ -55,14 +56,17 @@ async function usePhoto(makePhoto, label) {
       msg = `Found the sheet${label ? ` (${label})` : ''}. Check the dots match your drawing, then Play.`;
     }
     $('check-msg').textContent = msg;
-    show('scr-check');
+    nav.go('scr-check');
     photoView.set({ photo, corners: state.corners, scan: null });
     rescan();
   } catch (err) {
     console.error(err);
-    show('scr-start');
-    $('start-msg').textContent = `Couldn't read that picture (${err?.message || err}). Try a JPEG or PNG photo.`;
-    $('start-msg').hidden = false;
+    const text = `Couldn't read that picture (${err?.message || err}). Try a JPEG or PNG photo.`;
+    if (nav.current() === 'scr-check') $('check-msg').textContent = text; // "Take another photo" failed: keep the last sheet
+    else {
+      $('start-msg').textContent = text;
+      $('start-msg').hidden = false;
+    }
   } finally {
     $('busy').hidden = true;
   }
@@ -99,7 +103,7 @@ function rescan() {
   $('warnings').innerHTML = warnings.map((w) => `<li>${w}</li>`).join('');
 }
 
-for (const id of ['file-camera', 'file-pick']) {
+for (const id of ['file-camera', 'file-pick', 'file-camera-again']) {
   $(id).addEventListener('change', async (e) => {
     const file = e.target.files[0];
     e.target.value = '';
@@ -117,7 +121,7 @@ $('btn-rotate').addEventListener('click', () => {
   state.corners = [...state.corners.slice(1), state.corners[0]];
   rescan();
 });
-$('btn-new').addEventListener('click', () => show('scr-start'));
+$('btn-check-map').addEventListener('click', () => nav.go('scr-map'));
 
 bindModeCheckbox($('mode-topdown'));
 bindModeCheckbox($('map-mode-topdown'));
@@ -127,7 +131,7 @@ $('btn-save').addEventListener('click', () => {
   const { sheet, kept } = saveSheet($('sheet-name').value, state.scan.grid);
   $('sheet-name').value = '';
   $('check-msg').textContent = kept
-    ? `Saved as "${sheet.name}". Use "Join sheets into a map" on the start screen to put sheets together.`
+    ? `Saved as "${sheet.name}". Take another photo for the next sheet, or open the map to put them together.`
     : `Saved as "${sheet.name}" for this visit only: this browser won't keep it after the page closes.`;
 });
 
@@ -135,12 +139,9 @@ const mapView = createMapView({
   msg: $('map-msg'), board: $('map-board'), tray: $('map-tray'), preview: $('map-preview'),
   warnings: $('map-warnings'), cols: $('map-cols'), rows: $('map-rows'), play: $('btn-map-play'),
 });
-$('btn-map').addEventListener('click', () => {
-  mapView.refresh();
-  show('scr-map');
-});
+$('btn-map').addEventListener('click', () => nav.go('scr-map'));
 $('btn-map-clear').addEventListener('click', () => mapView.clear());
-$('btn-map-back').addEventListener('click', () => show('scr-start'));
+$('btn-map-back').addEventListener('click', () => nav.back('scr-start'));
 $('btn-map-play').addEventListener('click', () => {
   const joined = mapView.joined();
   if (joined) startPlay(joined.grid, 'scr-map');
@@ -152,34 +153,60 @@ function stopGame() {
   state.game = state.input = null;
 }
 
-// Builds a fresh world every time, so "Play again" also puts moved pieces back.
 // grid: legend ids for one sheet or a joined map. from: the screen Back returns to.
-function startPlay(grid = state.playGrid, from = state.playFrom) {
-  stopGame();
+function startPlay(grid, from) {
   state.playGrid = grid;
   state.playFrom = from;
+  nav.go('scr-play');
+}
+
+// Builds a fresh world every time, so "Play again" also puts moved pieces back.
+// Returns null, or the error text when the game couldn't start.
+function runGame() {
+  stopGame();
   const mode = currentMode();
-  show('scr-play');
   $('win').hidden = true;
   $('b-down').hidden = mode !== MODES.topdown.id;
   state.input = attachInput({ left: $('b-left'), right: $('b-right'), jump: $('b-jump'), down: $('b-down') });
   try {
-    state.game = startGame($('game'), buildLevel(grid), state.input, {
+    state.game = startGame($('game'), buildLevel(state.playGrid), state.input, {
       mode,
       onWin: () => { $('win').hidden = false; },
     });
+    return null;
   } catch (err) {
     console.error(err);
     stopGame();
-    show(from);
-    $(from === 'scr-map' ? 'map-msg' : 'check-msg').textContent = `The game couldn't start (${err?.message || err}). Try reloading the page.`;
+    return err?.message || String(err);
   }
 }
 
+// Every screen change goes through here (see nav.js). Returns the screen actually shown:
+// the check screen needs a photo and play needs a level, which a reload loses.
+function enter(id) {
+  if (id === 'scr-check' && !state.photo) id = 'scr-start';
+  if (id === 'scr-play' && !state.playGrid) id = 'scr-start';
+  stopGame(); // a game runs only while its screen shows
+  let error = null;
+  if (id === 'scr-play') {
+    error = runGame();
+    if (error) id = state.playFrom;
+  }
+  show(id);
+  if (id === 'scr-start') {
+    const n = listSheets().length;
+    $('btn-map').textContent = `Join sheets into a map${n ? ` (${n} saved)` : ''}`;
+  }
+  if (id === 'scr-check') photoView.set({}); // redraw: the photo canvas has no size while hidden
+  if (id === 'scr-map') mapView.refresh();
+  if (error) $(id === 'scr-map' ? 'map-msg' : 'check-msg').textContent = `The game couldn't start (${error}). Try reloading the page.`;
+  return id;
+}
+
 $('btn-play').addEventListener('click', () => { if (state.scan) startPlay(state.scan.grid, 'scr-check'); });
-$('btn-again').addEventListener('click', () => startPlay());
-$('btn-back').addEventListener('click', () => {
-  stopGame();
-  show(state.playFrom);
-  if (state.playFrom === 'scr-check') photoView.set({});
-});
+$('btn-again').addEventListener('click', () => { if (runGame()) nav.back(state.playFrom); });
+$('btn-back').addEventListener('click', () => nav.back(state.playFrom));
+
+// After a reload only the map screen can be rebuilt (its sheets are saved); others start over.
+const nav = createNav(enter, 'scr-start');
+nav.begin(location.hash === '#map' ? 'scr-map' : null);

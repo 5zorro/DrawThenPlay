@@ -40,6 +40,7 @@ python -m http.server 8767
 | Game types | `js/modes.js` | Gravity, player shape, movement and look per type; feel constants `SIDE` and `CAR` |
 | Controls | `js/input.js` | Keys + touch buttons; ▲ = jump or gas, ▼ = brake/reverse (top-down only) |
 | Screens | `js/main.js`, `js/check-view.js` | Start → check (draggable corners, read-back preview, colour sources) → play |
+| Screen history | `js/nav.js` | Each screen is a browser history entry (#check, #map, #play), so the phone's Back steps through screens; a reload restores only the map screen |
 | Game-type setting | `js/mode-setting.js` | One stored setting shared by the check and map screens' checkboxes |
 | Saved sheets, map layout | `js/sheet-store.js` | localStorage, this browser only; grids stored as text rows (`gridToRows` in js/legend.js) |
 | Join sheets | `js/map.js` | Pure data: joined grid, placement, seam check |
@@ -91,6 +92,8 @@ ledge makes the player bump their head on the jump up: leave a free column betwe
 - Cross-sheet playtests (2026-12-15): a 2-wide map of flat sheets was won in 380 steps (side) and 323 steps (top-down),
   0 deaths; the camera went from x 480 to 1440. A 1-wide, 2-tall map: camera y moved from the top limit to the bottom one.
   5 x 5 copies of the demo: 16.6 ms mean frame, 60 physics steps/s, on this PC (not a phone).
+- Screen history (2026-12-15, after 5zorro's phone Back button left the page): Back stepped play → map → check → start
+  with the game stopped; Forward, the in-app Back button and a reload on #map also checked, in the browser pane only.
 - Test sheets saved in the browser pane are deleted after testing; don't leave fake sheets in a player's storage.
 - The Claude browser pane must be visible: a hidden pane pauses animation frames, so physics stops and
   timed tests give nonsense.
