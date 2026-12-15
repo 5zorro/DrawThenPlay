@@ -5,8 +5,8 @@
 import { GRID } from './sheet-spec.js';
 import { gridToRows, rowsToGrid } from './legend.js';
 
-const SHEETS_KEY = 'paperPlatformer.sheets';
-const LAYOUT_KEY = 'paperPlatformer.mapLayout';
+const SHEETS_KEY = 'paperArcade.sheets';
+const LAYOUT_KEY = 'paperArcade.mapLayout';
 export const MAP_MAX = 5; // largest map, in sheets each way
 const memory = {};
 

@@ -1,4 +1,4 @@
-# Paper Platformer – handoff
+# Paper Arcade – handoff
 
 Draw a level on a printed grid sheet with markers, photograph it with a phone, and play
 it in the browser, as a side scroller or a top-down driving game (checkbox on the check
@@ -17,7 +17,7 @@ From this folder:
 python -m http.server 8767
 ```
 
-- PC: http://localhost:8767 (also the `paperplatformer` entry in `CursorAI Coding/.claude/launch.json`).
+- PC: http://localhost:8767 (also the `paperarcade` entry in `CursorAI Coding/.claude/launch.json`).
 - Phone on the same Wi-Fi: http://<PC's IPv4 from `ipconfig`>:8767. Windows Firewall may ask to allow Python.
   The photo button uses a file input, which works over plain http (a live camera feed would need https).
 - `sheet.html`: printable sheet (US Letter landscape; any print scale works).
@@ -54,6 +54,9 @@ python -m http.server 8767
 - **Legend boxes on the sheet calibrate colours per sheet**, so marker brand and lighting stop mattering;
   blank boxes fall back to guessed colours, and the check screen says which.
 - **Colour rules** were fine for the demo per 5zorro (2026-12-14); see `js/level.js` header.
+- **Name: Paper Arcade** (renamed from Paper Platformer by 5zorro, 2026-12-15), because the sheets now make more
+  than platformers (top-down driving, maps). Older commits use the old name. A name search the same day found a
+  small Mac app "PaperArcade" (pencil-and-paper games) and an itch.io game "The Paper Arcade"; no big brand.
 - **Maps: arranged in the app, joined edge to edge** (5zorro chose this, 2026-12-15). Asked about linking 9 sheets,
   possibly by writing a page number in the goal box. Chosen instead: scan each sheet, save it, place it on a board.
   Why: existing sheets work with no new marks; the scanner can't read handwritten numbers; yellow keeps one meaning.
