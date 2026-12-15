@@ -10,8 +10,7 @@ edge into one big scrolling map.
 
 Plain HTML and JavaScript modules, no build step. Serve the folder with any static web server,
 for example `python -m http.server 8767`, and open http://localhost:8767. Developer notes
-(how a photo becomes a level, decisions, test numbers) are in [handoff.md](handoff.md); known
-gaps are in [openitems.md](openitems.md).
+(how a photo becomes a level, decisions, test numbers) are in [handoff.md](handoff.md).
 
 Not yet tried on real photos of real marker drawings: the scanner has only been checked on
 generated fake photos.

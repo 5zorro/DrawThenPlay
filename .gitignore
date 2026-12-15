@@ -1,5 +1,7 @@
 # Private working log (global rule: predictions logs stay out of repos that may go public).
 predictions.md
+# Private to-do list, as in the other 5zorro repos.
+openitems.md
 # OS clutter
 Thumbs.db
 desktop.ini
